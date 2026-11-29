@@ -1,5 +1,5 @@
 // Service Worker: macht die App offline-fähig.
-const CACHE = 'ski-v7';
+const CACHE = 'ski-v8';
 const FILES = [
   './',
   'index.html',
