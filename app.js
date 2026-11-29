@@ -28,20 +28,29 @@ const state = {
   sel: -1,
 };
 
-// ---------- Kopf-Grafik + Alphamaske für exaktes Antippen ----------------------
-const headImg = new Image();
-let headAlpha = null;
-headImg.onload = () => {
-  const c = document.createElement('canvas');
-  c.width = headImg.naturalWidth;
-  c.height = headImg.naturalHeight;
-  const cx = c.getContext('2d');
-  cx.drawImage(headImg, 0, 0);
-  try { headAlpha = cx.getImageData(0, 0, c.width, c.height).data; } catch { headAlpha = null; }
-  render();
+// ---------- Kopf-Grafiken + Alphamasken für exaktes Antippen --------------------
+// Jeder eingefügte Kopf merkt sich in `type`, welche Grafik er verwendet.
+const HEAD_SRCS = ['assets/head1.png', 'assets/head2.png'];
+const HEADS = HEAD_SRCS.map((src) => {
+  const entry = { img: new Image(), alpha: null };
+  entry.img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = entry.img.naturalWidth;
+    c.height = entry.img.naturalHeight;
+    const cx = c.getContext('2d');
+    cx.drawImage(entry.img, 0, 0);
+    try { entry.alpha = cx.getImageData(0, 0, c.width, c.height).data; } catch { entry.alpha = null; }
+    render();
+  };
+  entry.img.src = src;
+  return entry;
+});
+const headOf = (h) => HEADS[h.type] || HEADS[0];
+const headReady = (h) => headOf(h).img.complete && headOf(h).img.naturalWidth > 0;
+const headAspect = (h) => {
+  const img = headOf(h).img;
+  return img.naturalHeight / img.naturalWidth || 1.2;
 };
-headImg.src = 'assets/head.png';
-const headAspect = () => headImg.naturalHeight / headImg.naturalWidth || 1.4;
 
 // ---------- Ansicht (Bild in Canvas einpassen) --------------------------------
 let view = { s: 1, ox: 0, oy: 0, dpr: 1, cw: 0, ch: 0 };
@@ -74,7 +83,7 @@ function toImage(px, py) {
 // ---------- Geometrie eines Kopfes in Bildpixeln --------------------------------
 function geom(h, bw = state.bg.width, bh = state.bg.height) {
   const w = h.size * Math.min(bw, bh);
-  return { cx: h.x * bw, cy: h.y * bh, w, h: w * headAspect(), rad: (h.rot * Math.PI) / 180 };
+  return { cx: h.x * bw, cy: h.y * bh, w, h: w * headAspect(h), rad: (h.rot * Math.PI) / 180 };
 }
 
 function drawHead(c, h, bw, bh) {
@@ -83,7 +92,7 @@ function drawHead(c, h, bw, bh) {
   c.translate(g.cx, g.cy);
   c.rotate(g.rad);
   if (h.flip) c.scale(-1, 1);
-  c.drawImage(headImg, -g.w / 2, -g.h / 2, g.w, g.h);
+  if (headReady(h)) c.drawImage(headOf(h).img, -g.w / 2, -g.h / 2, g.w, g.h);
   c.restore();
 }
 
@@ -102,14 +111,12 @@ function draw() {
   ctx.setTransform(view.dpr * view.s, 0, 0, view.dpr * view.s, view.dpr * view.ox, view.dpr * view.oy);
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(state.bg, 0, 0);
-  if (headImg.complete && headImg.naturalWidth) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, state.bg.width, state.bg.height);
-    ctx.clip(); // Vorschau = exportiertes Bild
-    state.heads.forEach((h) => drawHead(ctx, h, state.bg.width, state.bg.height));
-    ctx.restore();
-  }
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, state.bg.width, state.bg.height);
+  ctx.clip(); // Vorschau = exportiertes Bild
+  state.heads.forEach((h) => drawHead(ctx, h, state.bg.width, state.bg.height));
+  ctx.restore();
   // Auswahlrahmen
   const h = state.heads[state.sel];
   if (h) {
@@ -141,8 +148,9 @@ function hitTest(ix, iy) {
     if (h.flip) lx = -lx;
     const u = lx / g.w + 0.5, v = ly / g.h + 0.5;
     if (u < 0 || u > 1 || v < 0 || v > 1) continue;
-    if (!headAlpha) return i;
-    const nw = headImg.naturalWidth, nh = headImg.naturalHeight;
+    const { img, alpha } = headOf(h);
+    if (!alpha) return i;
+    const nw = img.naturalWidth, nh = img.naturalHeight;
     // kleine Toleranz: Umgebung prüfen, damit auch Ränder gut greifbar sind
     const r = Math.max(2, Math.round(12 / (view.s * g.w / nw)));
     const px = Math.floor(u * nw), py = Math.floor(v * nh);
@@ -150,7 +158,7 @@ function hitTest(ix, iy) {
       for (let ox = -r; ox <= r; ox += Math.max(1, r >> 1)) {
         const qx = px + ox, qy = py + oy;
         if (qx < 0 || qy < 0 || qx >= nw || qy >= nh) continue;
-        if (headAlpha[(qy * nw + qx) * 4 + 3] > 40) return i;
+        if (alpha[(qy * nw + qx) * 4 + 3] > 40) return i;
       }
     }
   }
@@ -224,14 +232,25 @@ function loadImageElement(file) {
 }
 
 // ---------- Aktionen -----------------------------------------------------------
-function addHead() {
+function addHead(type = 0) {
   const n = state.heads.length;
   const off = (n % 6) * 0.04;
-  state.heads.push({ x: 0.5 + off, y: 0.5 + off, size: 0.35, rot: 0, flip: false });
+  state.heads.push({ x: 0.5 + off, y: 0.5 + off, size: 0.35, rot: 0, flip: false, type });
   select(state.heads.length - 1);
 }
 
-ui.add.addEventListener('click', addHead);
+// „+ Head“ öffnet die Auswahl der Köpfe
+const headDialog = $('headDialog');
+ui.add.addEventListener('click', () => headDialog.classList.remove('hidden'));
+document.querySelectorAll('#headList [data-type]').forEach((b) => {
+  b.addEventListener('click', () => {
+    headDialog.classList.add('hidden');
+    addHead(+b.dataset.type);
+  });
+});
+headDialog.addEventListener('click', (e) => {
+  if (e.target === headDialog) headDialog.classList.add('hidden');
+});
 
 ui.flip.addEventListener('click', () => {
   const h = state.heads[state.sel];

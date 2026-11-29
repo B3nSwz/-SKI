@@ -28,7 +28,7 @@
   <main id="stage">
     <canvas id="canvas"></canvas>
     <div id="empty" class="empty">
-      <img src="assets/head.png" alt="" width="120">
+      <img src="assets/head1.png" alt="" width="120">
       <p><span id="empty1"></span><br><span id="empty2"></span></p>
     </div>
   </main>
@@ -54,6 +54,16 @@
     <p class="hint" data-i18n="hint">Tap a head to select · drag to move · use two fingers to zoom &amp; rotate</p>
     <button id="installBtn" class="btn install hidden">📲 <span data-i18n="install">Install app</span></button>
   </section>
+
+  <div id="headDialog" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="headTitle">
+    <div class="sheet">
+      <h2 id="headTitle" data-i18n="pickHead">Choose a head</h2>
+      <div id="headList" class="head-list">
+        <button class="btn head-pick" data-type="0" aria-label="1"><img src="assets/head1.png" alt=""></button>
+        <button class="btn head-pick" data-type="1" aria-label="2"><img src="assets/head2.png" alt=""></button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 

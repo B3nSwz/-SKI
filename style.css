@@ -195,6 +195,16 @@ input[type=range]:disabled { opacity: .35; }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+/* Kopf-Auswahl */
+.head-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.head-pick {
+  height: 160px;
+  padding: 10px;
+  background: repeating-conic-gradient(#2a2f39 0 25%, #323844 0 50%) 0 0 / 20px 20px;
+}
+.head-pick img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+.head-pick:active, .head-pick:hover { border-color: var(--accent); }
+
 /* App installieren */
 .btn.install { width: 100%; min-height: 40px; padding: 8px; background: transparent; border-style: dashed; color: var(--text); font-size: 14px; }
 .btn.install span { margin-inline-start: 6px; }

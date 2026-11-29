@@ -9,7 +9,7 @@ Den Hundekopf mit Sturmhaube beliebig oft in eigene Bilder einfügen.
   (Englisch, Chinesisch, Hindi, Spanisch, Französisch, Arabisch, Bengalisch, Portugiesisch,
   Russisch, Urdu). Standard ist Englisch; über 🌐 jederzeit änderbar. Texte stehen in `i18n.js`.
 - **Choose photo** (Foto wählen) – Bild aus der Galerie oder direkt mit der Kamera aufnehmen
-- **+ Kopf** – Hundekopf einfügen (beliebig oft)
+- **+ Head** – einen der beiden Hundeköpfe auswählen und einfügen (beliebig oft)
 - **Verschieben** – Kopf antippen und mit einem Finger ziehen
 - **Größe** – per Regler (5–200 %) oder mit zwei Fingern zoomen
 - **Drehung** – per Regler nach links/rechts (−180° bis +180°, rastet bei 0° ein) oder mit zwei Fingern drehen
@@ -45,8 +45,8 @@ Lokal testen: `python3 -m http.server 8000` im Projektordner und `http://localho
 |---|---|
 | `index.html`, `style.css`, `app.js` | Die App |
 | `i18n.js` | Übersetzungen (10 Sprachen) |
-| `assets/head.png` | Freigestellter Hundekopf (transparenter Hintergrund) |
+| `assets/head1.png`, `assets/head2.png` | Die beiden freigestellten Hundeköpfe aus dem offiziellen PNG (KI-hochskaliert) |
 | `manifest.webmanifest`, `sw.js`, `icons/` | Installation als App & Offline-Betrieb |
 
 Der Kopf kann durch eine andere PNG-Datei mit transparentem Hintergrund ersetzt werden
-(gleicher Dateiname `assets/head.png`; danach in `sw.js` die Cache-Version erhöhen).
+(Dateien in `assets/` ersetzen bzw. in `HEAD_SRCS` in `app.js` ergänzen; danach in `sw.js` die Cache-Version erhöhen).

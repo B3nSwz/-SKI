@@ -247,3 +247,18 @@ const I18N_SAVE = {
   ur: { share: 'شیئر کریں', savedDl: 'ڈاؤن لوڈز فولڈر میں محفوظ ہو گیا' },
 };
 Object.keys(I18N_SAVE).forEach((k) => Object.assign(I18N[k], I18N_SAVE[k]));
+
+// Kopf-Auswahl
+const I18N_HEADS = {
+  en: { pickHead: 'Choose a head' },
+  zh: { pickHead: '选择一个狗头' },
+  hi: { pickHead: 'एक सिर चुनें' },
+  es: { pickHead: 'Elige una cabeza' },
+  fr: { pickHead: 'Choisissez une tête' },
+  ar: { pickHead: 'اختر رأسًا' },
+  bn: { pickHead: 'একটি মাথা বেছে নিন' },
+  pt: { pickHead: 'Escolha uma cabeça' },
+  ru: { pickHead: 'Выберите голову' },
+  ur: { pickHead: 'ایک سر منتخب کریں' },
+};
+Object.keys(I18N_HEADS).forEach((k) => Object.assign(I18N[k], I18N_HEADS[k]));
